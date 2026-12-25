@@ -1,17 +1,22 @@
 import { getCollection } from 'astro:content';
+import { PAGES } from '../config';
+
+async function getActiveEntries() {
+    return [
+        ...(PAGES.publications.isActive !== false ? await getCollection('publications') : []),
+        ...(PAGES.talks.isActive !== false ? await getCollection('talks') : []),
+        ...(PAGES.projects.isActive !== false ? await getCollection('projects') : []),
+        ...(PAGES.blog.isActive !== false ? await getCollection('posts') : []),
+        ...(PAGES.teaching.isActive !== false ? await getCollection('teaching') : []),
+    ];
+}
 
 export async function getAllTags() {
-    const publications = await getCollection('publications');
-    const talks = await getCollection('talks');
-    const projects = await getCollection('projects');
-    const posts = await getCollection('posts');
-    const teaching = await getCollection('teaching');
-
-    const allEntries = [...publications, ...talks, ...projects, ...posts, ...teaching];
+    const allEntries = await getActiveEntries();
     const tags: Record<string, number> = {};
 
     allEntries.forEach(entry => {
-        const entryTags = (entry.data as any).tags || [];
+        const entryTags = entry.data.tags || [];
         entryTags.forEach((tag: string) => {
             const normalizedTag = tag.trim().toLowerCase();
             if (normalizedTag) {
@@ -28,24 +33,10 @@ export async function getAllTags() {
 export async function getContentByTag(tag: string) {
     const normalizedSearchTag = tag.toLowerCase();
 
-    const publications = await getCollection('publications');
-    const talks = await getCollection('talks');
-    const projects = await getCollection('projects');
-    const posts = await getCollection('posts');
-    const teaching = await getCollection('teaching');
-
-    const filterFn = (entry: any) => {
-        const entryTags = (entry.data as any).tags || [];
-        return entryTags.some((t: string) => t.toLowerCase() === normalizedSearchTag);
-    };
-
-    return [
-        ...publications.filter(filterFn).map(e => ({ ...e, collection: 'publications' })),
-        ...talks.filter(filterFn).map(e => ({ ...e, collection: 'talks' })),
-        ...projects.filter(filterFn).map(e => ({ ...e, collection: 'projects' })),
-        ...posts.filter(filterFn).map(e => ({ ...e, collection: 'posts' })),
-        ...teaching.filter(filterFn).map(e => ({ ...e, collection: 'teaching' })),
-    ].sort((a, b) => {
+    const entries = await getActiveEntries();
+    return entries.filter(entry =>
+        entry.data.tags?.some(t => t.trim().toLowerCase() === normalizedSearchTag)
+    ).sort((a, b) => {
         const dateA = new Date((a.data as any).date || 0);
         const dateB = new Date((b.data as any).date || 0);
         return dateB.getTime() - dateA.getTime();

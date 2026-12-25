@@ -9,6 +9,11 @@ const publications = defineCollection({
         author: z.string().optional(),
         date: z.string().optional(),
         journal: z.string().optional(),
+        venue: z.string().optional(),
+        source_label: z.string().optional(),
+        paper_url: z.string().url().optional(),
+        bibtex: z.string().trim().min(1).optional(),
+        code_url: z.string().url().optional(),
         external_url: z.string().optional(),
         image: z.string().optional(),
         description: z.string().optional(),
@@ -61,6 +66,13 @@ const bio = defineCollection({
         name: z.string(),
         avatar: z.string(),
         shortBio: z.string().optional(),
+        interests: z.object({
+            embeddings: z.string(),
+            retrieval: z.string(),
+            rag: z.string(),
+            infra: z.string(),
+        }).optional(),
+        selectedPublications: z.array(z.object({ id: z.string(), venue: z.string() })).default([]),
         institution: z.string().optional(),
     }),
 });
@@ -69,6 +81,7 @@ const projects = defineCollection({
     loader: glob({ pattern: "**/*.md", base: "./src/content/projects" }),
     schema: z.object({
         title: z.string(),
+        diagram: z.enum(["prototype", "rag"]).optional(),
         description: z.string().optional(),
         tags: z.array(z.string()).optional(),
         external_url: z.string().optional(),

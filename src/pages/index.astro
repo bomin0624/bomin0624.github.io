@@ -1,31 +1,73 @@
 ---
 import { getEntry, render } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import Icon from "../components/ui/Icon.astro";
 import { PAGES } from "../config";
+import { Content as JapaneseBio, frontmatter as ja } from "../content/bio-ja.md";
 
 // Load bio content
 const bioEntry = await getEntry("bio", "bio");
 const { Content: BioContent } = bioEntry
 	? await render(bioEntry)
 	: { Content: null };
+const interests = bioEntry?.data.interests;
+const selected = await Promise.all((bioEntry?.data.selectedPublications ?? []).map(async ({ id, venue }) => ({
+	entry: await getEntry("publications", id),
+	venue,
+})));
 ---
 
 <BaseLayout title={PAGES.home.title}>
-	<div class="container-narrow">
+	<div class="container-narrow home" lang="en">
 		{
 			(PAGES.home.title || PAGES.home.subtitle) && (
 				<header class="page-header">
 					{PAGES.home.title && (
-						<h1 class="page-title">{PAGES.home.title}</h1>
+						<h1 class="page-title" data-ja={ja.title}>{PAGES.home.title}</h1>
 					)}
 					{PAGES.home.subtitle && (
 						<p class="page-subtitle">{PAGES.home.subtitle}</p>
 					)}
+					<div class="about-language" role="group" aria-label="Language / 言語" hidden>
+						<button type="button" lang="en" aria-pressed="true">English</button>
+						<button type="button" lang="ja" aria-pressed="false">日本語</button>
+					</div>
 				</header>
 			)
 		}
-		<div class="prose">
+		<div class="prose home-bio" lang="en">
 			{BioContent ? <BioContent /> : <p>Loading bio...</p>}
 		</div>
+		<div class="prose home-bio" lang="ja" hidden>
+			<JapaneseBio />
+		</div>
+		{interests && (
+			<section class="home-section">
+				<h2 id="research-interests"><span data-ja={ja.research}>Research Interests</span></h2>
+				<div class="interest-list">
+					{Object.entries(interests).map(([mode, label]) => (
+						<button type="button" data-interest={mode} aria-pressed="false">
+							<Icon name={mode} size={18} strokeWidth={1.7} />
+							<span data-ja={ja.interests[mode]}>{label}</span>
+						</button>
+					))}
+				</div>
+			</section>
+		)}
+		{PAGES.publications.isActive !== false && selected.some(item => item.entry) && (
+			<section class="home-section">
+				<div class="selected-header">
+					<h2 data-ja={ja.publications}>Selected Publications</h2>
+					<a href="/publications"><span data-ja={ja.viewAll}>View all</span> <span aria-hidden="true">→</span></a>
+				</div>
+				{selected.map(({ entry, venue }) => entry && (
+					<a class="selected-paper" lang="en" href={`/publications/${entry.id}`}>
+						<span class="paper-venue">{venue} <time>{entry.data.date?.slice(0, 4)}</time></span>
+						<span>{entry.data.title}</span>
+						<span aria-hidden="true">→</span>
+					</a>
+				))}
+			</section>
+		)}
 	</div>
 </BaseLayout>

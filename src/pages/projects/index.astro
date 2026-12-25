@@ -1,14 +1,32 @@
 ---
-import BaseListing from "../../layouts/BaseListing.astro";
+import { getCollection } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import ProjectDiagram from "../../components/ui/ProjectDiagram.astro";
+import Tag from "../../components/ui/Tag.astro";
 import { PAGES } from "../../config";
 
 if (PAGES.projects.isActive === false) {
     return Astro.redirect("/404");
 }
+const projects = await getCollection("projects");
 ---
 
-<BaseListing
-    title={PAGES.projects.title}
-    subtitle={PAGES.projects.subtitle}
-    collection="projects"
-/>
+<BaseLayout title={PAGES.projects.title}>
+    <header class="page-header">
+        <h1 class="page-title">{PAGES.projects.title}</h1>
+        {PAGES.projects.subtitle && <p class="page-subtitle">{PAGES.projects.subtitle}</p>}
+    </header>
+    <section class="project-grid">
+        {projects.map(({id, data}) => (
+            <article class="work-card project">
+                <a href={`/projects/${id}`} class="project-link">
+                    {data.diagram && <ProjectDiagram kind={data.diagram} />}
+                    <h2>{data.title}</h2>
+                </a>
+                <p>{data.description}</p>
+                <div class="work-tags">{data.tags?.map(name => <Tag name={name} formatSlug />)}</div>
+                {data.external_url && <a class="repo-link" href={data.external_url} target="_blank" rel="noopener noreferrer">GitHub ↗</a>}
+            </article>
+        ))}
+    </section>
+</BaseLayout>

@@ -226,5 +226,33 @@ const jsonLd = {
                 <slot />
             </RightMain>
         </div>
+        <script is:inline data-astro-rerun>
+            (() => {
+                const home = document.querySelector(".home");
+                const controls = home?.querySelector(".about-language");
+                const labels = document.querySelectorAll("[data-ja]");
+                const buttons = controls?.querySelectorAll("button") ?? [];
+                const setLanguage = (lang) => {
+                    if (home) home.lang = lang;
+                    home?.querySelectorAll(".home-bio").forEach(bio => bio.hidden = bio.lang !== lang);
+                    labels.forEach(label => {
+                        label.dataset.en ??= label.textContent;
+                        label.textContent = label.dataset[lang];
+                        label.lang = lang;
+                    });
+                    buttons.forEach(button => button.setAttribute("aria-pressed", String(button.lang === lang)));
+                };
+                try {
+                    if (localStorage.getItem("about-language") === "ja") setLanguage("ja");
+                } catch { /* Storage may be unavailable in private browsing. */ }
+                buttons.forEach(button => {
+                    button.onclick = () => {
+                        setLanguage(button.lang);
+                        try { localStorage.setItem("about-language", button.lang); } catch {}
+                    };
+                });
+                if (controls) controls.hidden = false;
+            })();
+        </script>
     </body>
 </html>

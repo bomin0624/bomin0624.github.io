@@ -1,11 +1,18 @@
 ---
 interface Props {
     name: string;
+    formatSlug?: boolean;
     count?: number;
     size?: "sm" | "md" | "lg";
 }
 
-const { name, count, size = "md" } = Astro.props;
+const { name, count, size = "md", formatSlug = false } = Astro.props;
+// Keep existing tag URLs when presenting slug-style names.
+const label = !formatSlug ? name
+    : name.toLowerCase() === "pytorch" ? "PyTorch"
+    : /^[a-z]+(-[a-z]+)+$/.test(name)
+        ? name.split("-").map(word => word[0].toUpperCase() + word.slice(1)).join(" ")
+        : name;
 
 const sizeClasses = {
     sm: "text-xs",
@@ -15,6 +22,6 @@ const sizeClasses = {
 ---
 
 <a href={`/tags/${name.toLowerCase()}`} class={`tag ${sizeClasses[size]}`}>
-    #{name}
+    #{label}
     {count !== undefined && <span class="opacity-60 ml-1">({count})</span>}
 </a>

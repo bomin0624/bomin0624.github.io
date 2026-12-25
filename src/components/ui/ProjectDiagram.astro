@@ -1,0 +1,43 @@
+---
+interface Props { kind: "prototype" | "rag" }
+const { kind } = Astro.props;
+const samples = [[-41,8],[-31,-21],[-18,33],[21,20],[35,-9],[12,-33],[-10,-18],[-20,9],[6,34]];
+---
+<svg class="project-diagram" viewBox="0 0 360 206" role="img"
+    aria-label={kind === "rag" ? "A query passes through hybrid retrieval, reranking and a local LLM to produce an answer." : "Samples form a prototype. The dashed line indicates the distance from the query to the prototype."}>
+    <defs>
+        <pattern id={kind} width="14" height="14" patternUnits="userSpaceOnUse">
+            <circle cx="7" cy="7" r=".9" fill="currentColor" opacity=".21"/>
+        </pattern>
+    </defs>
+    <rect width="360" height="206" fill={`url(#${kind})`}/>
+    {kind === "prototype" ? (
+        <g>
+            <circle cx="104" cy="93" r="62" stroke="currentColor" stroke-opacity=".35" fill="currentColor" fill-opacity=".06"/>
+            <circle cx="104" cy="93" r="47" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="3 4"/>
+            {samples.map(([x,y]) => <circle class="sample" cx={104+x} cy={93+y} r="3.6" fill="currentColor" opacity=".65"
+                style={`--dx:${x*.75}px; --dy:${y*.75}px`}/>)}
+            <path class="distance" d="M104 93 270 76" stroke="currentColor" stroke-width="1.6" stroke-dasharray="5 4"/>
+            <path class="prototype" d="M104 83l10 10-10 10-10-10Z" fill="currentColor" stroke="var(--background)" stroke-width="2"/>
+            <circle cx="270" cy="76" r="7" fill="var(--background)" stroke="var(--foreground)" stroke-width="2.5"/>
+            <text x="104" y="176">Prototype</text>
+            <text x="270" y="105">Query</text>
+            <text x="205" y="68" class="diagram-note">Distance</text>
+        </g>
+    ) : (
+        <g>
+            <!-- Each connector spans 32 units between node edges. -->
+            <path class="flow" d="M58 64H302V142H180" fill="none" stroke="currentColor" stroke-width="2" stroke-opacity=".65"/>
+            <path d="M118 60l5 4-5 4M240 60l5 4-5 4M298 102l4 5 4-5M242 138l-5 4 5 4" fill="none" stroke="currentColor" stroke-width="1.8"/>
+            <circle class="signal" r="4" fill="currentColor"/>
+            {[["Query",58,64],["Hybrid retrieval",180,64],["Rerank",302,64],["Local LLM",302,142],["Answer",180,142]].map(([label,x,y]) => (
+                <g transform={`translate(${x} ${y})`}>
+                    <rect x="-45" y="-23" width="90" height="46" rx="9" fill="var(--background)" stroke="currentColor" stroke-opacity=".55"/>
+                    {label === "Hybrid retrieval" ? (
+                        <text><tspan x="0" y="-3">Hybrid</tspan><tspan x="0" y="11">retrieval</tspan></text>
+                    ) : <text y="4">{label}</text>}
+                </g>
+            ))}
+        </g>
+    )}
+</svg>

@@ -2,6 +2,15 @@
 title: "Identification of Opinion and Ground in Customer Review Using Heterogeneous Datasets"
 author: "P. M. Chuang, K. Shirai, N. Kertkeidkachorn"
 date: "2024-02"
+venue: ICAART
+bibtex: |-
+  @inproceedings{chuang2024identification,
+    title={Identification of Opinion and Ground in Customer Review Using Heterogeneous Datasets.},
+    author={Chuang, Po-Min and Shirai, Kiyoaki and Kertkeidkachorn, Natthawut},
+    booktitle={ICAART (2)},
+    pages={68--78},
+    year={2024}
+  }
 journal: "Proceedings of 16th International Conference on Agents and Artificial Intelligence (ICAART 2024), pp. 68-78"
 external_url: "https://www.scitepress.org/Papers/2024/123070/123070.pdf"
 category: "International Conferences"

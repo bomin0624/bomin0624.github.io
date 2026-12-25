@@ -1,0 +1,62 @@
+---
+import type { CollectionEntry } from "astro:content";
+import Tag from "./Tag.astro";
+import { getListingItem } from "../../utils/adapters";
+
+interface Props { entry: CollectionEntry<"publications"> }
+const { entry } = Astro.props;
+const paper = entry.data;
+const { date } = getListingItem(entry);
+const authors = paper.author?.split(/,\s*/);
+const abstract = entry.body?.split(/^## Abstract\s*$/m)[1]?.split(/^## /m)[0].trim();
+const source = paper.source_label ?? (/\.pdf($|[?#])/i.test(paper.external_url ?? "") ? "PDF" : "Source");
+---
+<article class="work-card publication">
+    <div class="paper-meta">
+        {paper.venue && <span class="venue-badge">{paper.venue}</span>}
+        {date && <time datetime={paper.date}>{date}</time>}
+        {paper.description && <span>{paper.description}</span>}
+    </div>
+    <h3><a href={`/publications/${entry.id}`}>{paper.title}</a></h3>
+    {authors && <p class="authors">{authors.map((name, i) => (
+        <>{i > 0 && ", "}{["PMChuang", "荘博閔"].includes(name.replace(/[.\s]/g, "")) ? <strong>{name}</strong> : name}</>
+    ))}</p>}
+    {paper.journal && <p class="paper-journal">{paper.journal}</p>}
+    {paper.tags && <div class="work-tags">{paper.tags.map(name => <Tag name={name} />)}</div>}
+    <div class="paper-actions">
+        {paper.paper_url && <a href={paper.paper_url} target="_blank" rel="noopener noreferrer">Paper ↗</a>}
+        {paper.external_url && <a href={paper.external_url} target="_blank" rel="noopener noreferrer">{source} ↗</a>}
+        {paper.code_url && <a href={paper.code_url} target="_blank" rel="noopener noreferrer">Code ↗</a>}
+        {abstract && <details name={entry.id}>
+            <summary>Abstract</summary>
+            <p>{abstract}</p>
+        </details>}
+        {paper.bibtex && <details name={entry.id}>
+            <summary>BibTeX</summary>
+            <div class="citation">
+                <button type="button" aria-live="polite">Copy BibTeX</button>
+                <pre tabindex="0" aria-label="BibTeX">{paper.bibtex}</pre>
+            </div>
+        </details>}
+    </div>
+</article>
+
+<script>
+    document.addEventListener("click", async event => {
+        const button = event.target;
+        if (!(button instanceof HTMLButtonElement) || !button.matches(".citation button")) return;
+        const text = button.parentElement?.querySelector("pre")?.textContent;
+        if (!text) return;
+        try {
+            await navigator.clipboard.writeText(text);
+            button.textContent = "✓ Copied";
+            button.classList.add("copied");
+        } catch {
+            button.textContent = "Select and copy the text below";
+        }
+        setTimeout(() => {
+            button.textContent = "Copy BibTeX";
+            button.classList.remove("copied");
+        }, 2200);
+    });
+</script>

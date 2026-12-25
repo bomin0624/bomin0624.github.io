@@ -2,6 +2,7 @@
 title: "DualCSE: 文の明示的・暗黙的意味の埋め込み学習"
 author: "小田康平, 荘博閔, 白井清昭, Natthawut Kertkeidkachorn"
 date: "2026-03"
+venue: 言語処理学会第32回年次大会
 journal: "言語処理学会第32回年次大会, pp. 3761–3766"
 external_url: "https://www.anlp.jp/proceedings/annual_meeting/2026/pdf_dir/P8-5.pdf"
 category: "Domestic Conferences"

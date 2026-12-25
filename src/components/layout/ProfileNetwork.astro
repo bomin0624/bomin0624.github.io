@@ -1,0 +1,185 @@
+---
+// Four equal lobes keep opposite sides balanced throughout each rotation.
+const point = (angle: number) => {
+    const radians = angle * Math.PI / 180;
+    const radius = 91 + 4 * Math.cos(4 * radians);
+    return {
+        x: +(radius * Math.cos(radians)).toFixed(2),
+        y: +(radius * Math.sin(radians)).toFixed(2),
+    };
+};
+const wave = Array.from({ length: 180 }, (_, i) => {
+    const { x, y } = point(i * 2);
+    return `${x},${y}`;
+}).join(" ");
+---
+
+<profile-network transition:persist="portrait" transition:name="portrait">
+    <slot />
+    <svg viewBox="-80 -80 160 160" aria-hidden="true">
+        {[1, -1].map(direction => (
+            <g class="profile-wave" transform={direction === 1 ? "rotate(0)" : "rotate(135)"}>
+                <polygon points={wave} />
+                {[0, 180].map(offset => (
+                    <g transform={`rotate(${offset})`}>
+                        {Array.from({ length: 32 }, (_, i) => {
+                            const { x, y } = point(-direction * i);
+                            const fade = 1 - i / 32;
+                            return <circle cx={x} cy={y} r={i ? 1.5 * fade : 2.6} opacity={fade} />;
+                        })}
+                        <g class="cluster">
+                            <circle cx="90" cy="-5" r="1.8" />
+                            <circle cx="101" cy="-3" r="2" />
+                            <circle cx="99" cy="5" r="1.6" />
+                            <circle cx="91" cy="5" r="1.4" />
+                        </g>
+                    </g>
+                ))}
+            </g>
+        ))}
+        <g class="transfer">
+            {[0, 90, 180, 270].map(angle => (
+                <g transform={`rotate(${angle})`}>
+                    <circle cx="87" r="2.5" />
+                </g>
+            ))}
+        </g>
+        <circle class="profile-ripple" r="86" />
+    </svg>
+</profile-network>
+
+<script>
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+
+    class ProfileNetwork extends HTMLElement {
+        private angles = [0, 135];
+        private speed = 1;
+        private proximity = 0;
+        private stretchX = 0;
+        private stretchY = 0;
+        private observer?: IntersectionObserver;
+        private frame = 0;
+
+        connectedCallback() {
+            const waves = this.querySelectorAll<SVGGElement>(".profile-wave");
+            const transfer = this.querySelectorAll<SVGCircleElement>(".transfer circle");
+            const svg = this.querySelector("svg")!;
+            const ripple = this.querySelector(".profile-ripple")!;
+            let last = performance.now();
+            let visible = false;
+            let axis = 0;
+
+            const draw = (now: number) => {
+                const dt = Math.min(0.05, (now - last) / 1000);
+                last = now;
+                const mode = this.dataset.mode;
+                const target = (mode === "retrieval" ? 4 : 1) + this.proximity * 2;
+                // Exponential easing keeps acceleration consistent across frame rates.
+                this.speed += (target - this.speed) * (1 - Math.exp(-dt / (target > this.speed ? 0.22 : 0.55)));
+                // Ease a symmetric stretch along the pointer axis without moving the center.
+                const ease = 1 - Math.exp(-dt * 7);
+                this.stretchX += (this.proximity * 0.04 * Math.cos(2 * axis) - this.stretchX) * ease;
+                this.stretchY += (this.proximity * 0.04 * Math.sin(2 * axis) - this.stretchY) * ease;
+                const { stretchX: x, stretchY: y } = this;
+                if (Math.abs(x) + Math.abs(y) > 0.0001) {
+                    svg.style.transform = `matrix(${1 + x},${y},${y},${1 - x},0,0)`;
+                } else if (svg.style.transform) {
+                    svg.style.transform = "";
+                }
+
+                waves.forEach((wave, i) => {
+                    const angle = (this.angles[i] + dt * this.speed * 360 / (i ? -22 : 16)) % 360;
+                    this.angles[i] = angle;
+                    wave.setAttribute("transform", `rotate(${angle})`);
+                });
+
+                if (mode === "rag") {
+                    // Both waves have the same radius at all four cardinal points.
+                    const [a, b] = this.angles.map(angle => 91 + 4 * Math.cos(angle * Math.PI / 45));
+                    const t = (1 + Math.cos(now / 220)) / 2;
+                    transfer.forEach((dot, i) => {
+                        dot.setAttribute("cx", String(a + (b - a) * (i % 2 ? t : 1 - t)));
+                    });
+                }
+                this.frame = requestAnimationFrame(draw);
+            };
+
+            this.onpointermove = event => {
+                if (reduced.matches || event.pointerType === "touch") return;
+                const rect = this.getBoundingClientRect();
+                const x = event.clientX - rect.left - rect.width / 2;
+                const y = event.clientY - rect.top - rect.height / 2;
+                axis = Math.atan2(y, x);
+                this.proximity = Math.max(0, 1 - Math.hypot(x, y) / (rect.width * 0.64));
+            };
+            this.onpointerleave = () => this.proximity = 0;
+            this.onpointerdown = event => {
+                if (event.button !== 0 || reduced.matches) return;
+                ripple.getAnimations().forEach(animation => animation.cancel());
+                ripple.animate([
+                    { transform: "scale(0.95)", opacity: 0.8 },
+                    { transform: "scale(1.22)", opacity: 0 },
+                ], { duration: 800, easing: "ease-out" });
+            };
+            this.syncMotion = () => {
+                cancelAnimationFrame(this.frame);
+                if (reduced.matches) {
+                    svg.style.transform = "";
+                    ripple.getAnimations().forEach(animation => animation.cancel());
+                } else if (visible) {
+                    last = performance.now();
+                    this.frame = requestAnimationFrame(draw);
+                }
+            };
+            reduced.addEventListener("change", this.syncMotion);
+            this.observer = new IntersectionObserver(([entry]) => {
+                visible = entry.isIntersecting;
+                this.syncMotion();
+            });
+            this.observer.observe(this);
+        }
+
+        private syncMotion = () => {};
+        disconnectedCallback() {
+            this.observer?.disconnect();
+            cancelAnimationFrame(this.frame);
+            reduced.removeEventListener("change", this.syncMotion);
+            this.proximity = 0;
+        }
+    }
+    customElements.define("profile-network", ProfileNetwork);
+
+    document.addEventListener("astro:page-load", () => {
+        const portrait = document.querySelector<HTMLElement>(".sidebar profile-network");
+        if (!portrait) return;
+        const topics = document.querySelectorAll<HTMLButtonElement>("button[data-interest]");
+        // On narrow screens the portrait scrolls away before the topics are visible.
+        const heading = document.getElementById("research-interests");
+        let mini: HTMLElement | undefined;
+        if (heading?.matches("h2")) {
+            mini = heading.querySelector<HTMLElement>(".topic-orbit") ?? document.createElement("profile-network");
+            if (!mini.isConnected) {
+                mini.className = "topic-orbit";
+                mini.append(portrait.querySelector("svg")!.cloneNode(true));
+                heading.append(mini);
+            }
+        }
+        let pinned: HTMLButtonElement | undefined;
+        const preview = (topic = pinned) => {
+            portrait.dataset.mode = topic?.dataset.interest ?? "";
+            if (mini) mini.dataset.mode = portrait.dataset.mode;
+        };
+        preview();
+        topics.forEach(topic => {
+            topic.onpointerenter = e => { if (e.pointerType !== "touch") preview(topic); };
+            topic.onpointerleave = () => preview();
+            topic.onfocus = () => preview(topic);
+            topic.onblur = () => preview();
+            topic.onclick = () => {
+                pinned = pinned === topic ? undefined : topic;
+                topics.forEach(item => item.setAttribute("aria-pressed", String(item === pinned)));
+                preview();
+            };
+        });
+    });
+</script>

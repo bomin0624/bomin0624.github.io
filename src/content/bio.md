@@ -1,16 +1,26 @@
 ---
 name: "Bomin Chuang"
 avatar: "bomin.jpg"
-shortBio: "Research & Development engineer"
+shortBio: "R&D Engineer"
 institution: "Toshiba Corporation, Japan"
+
+interests:
+  embeddings: Text Embeddings
+  retrieval: Information Retrieval
+  rag: RAG
+  infra: AI Infrastructure
+
+selectedPublications:
+  - id: one-sentence-two-embeddings
+    venue: EACL Findings
+  - id: scholar-qjmakfhdy7sc
+    venue: arXiv
+  - id: identification-of-opinion-and-ground
+    venue: ICAART
 ---
 
-I currently work as an **R&D Engineer at Toshiba’s Corporate Laboratory**, where I explore how LLM can be combined with software engineering to build practical and reliable AI applications. I particularly enjoy developing **retrieval-augmented generation (RAG) systems** and turning research ideas into real-world solutions.
+I’m **Bomin Chuang**, an R&D Engineer at Toshiba.
 
-Outside of work, I conduct independent research in natural language processing, focusing on explicit and implicit semantic representations, as well as interpretable text embeddings.
+At Toshiba’s Corporate Laboratory, I explore how to build practical, reliable AI applications by combining large language models with software engineering principles. I particularly enjoy developing **retrieval-augmented generation (RAG) systems** and putting research ideas into practice.
 
-## Research Interests
-
-My research focus includes: **Text Embeddings**, **Information Retrieval**, **Retrieval-Augmented Generation**, and **AI Infra**.
-
----
+Outside of work, I conduct independent research in natural language processing. I focus on how models represent both explicit and implicit meaning in text and how to make **text embeddings** easier to interpret.

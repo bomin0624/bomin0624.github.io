@@ -11,8 +11,10 @@
         placeholder="Search articles…"
         autocomplete="off"
         enterkeyhint="search"
+        aria-keyshortcuts="/"
         data-search-input
     />
+    <kbd aria-hidden="true">/</kbd>
     <div class="site-search-results" data-search-results hidden aria-live="polite"></div>
 </div>
 
@@ -26,20 +28,18 @@
         type: string;
     };
 
-    let searchIndex: SearchItem[] | undefined;
     let searchIndexRequest: Promise<SearchItem[]> | undefined;
 
     const getSearchIndex = () => {
-        if (searchIndex) return Promise.resolve(searchIndex);
         if (!searchIndexRequest) {
             searchIndexRequest = fetch("/search.json")
                 .then((response) => {
                     if (!response.ok) throw new Error("Unable to load search index");
                     return response.json();
                 })
-                .then((items: SearchItem[]) => {
-                    searchIndex = items;
-                    return items;
+                .catch((error) => {
+                    searchIndexRequest = undefined;
+                    throw error;
                 });
         }
         return searchIndexRequest;
@@ -89,6 +89,7 @@
         let searchVersion = 0;
 
         const closeResults = () => {
+            searchVersion++;
             results.hidden = true;
             results.replaceChildren();
         };
@@ -141,6 +142,7 @@
                 results.replaceChildren(...matches.map(({ item }) => makeResult(item, query)));
                 results.hidden = false;
             } catch {
+                if (version !== searchVersion) return;
                 renderMessage("Search is unavailable right now.");
             }
         };
@@ -153,10 +155,23 @@
                 input.blur();
             }
         });
-        document.addEventListener("click", (event) => {
+        const outside = (event: MouseEvent) => {
             if (!search.contains(event.target as Node)) closeResults();
-        });
+        };
+        document.addEventListener("click", outside);
+        document.addEventListener("astro:before-swap", () => document.removeEventListener("click", outside), { once: true });
     };
+
+    document.addEventListener("keydown", (event) => {
+        if (event.key !== "/" || event.defaultPrevented || event.isComposing ||
+            event.ctrlKey || event.altKey || event.metaKey ||
+            (event.target instanceof HTMLElement &&
+                (event.target.isContentEditable || event.target.closest("input, textarea, select, [role=textbox]")))) return;
+        const input = document.querySelector<HTMLInputElement>("[data-search-input]");
+        if (!input) return;
+        event.preventDefault();
+        input.focus();
+    });
 
     document.addEventListener("astro:page-load", initialiseSearch);
     initialiseSearch();

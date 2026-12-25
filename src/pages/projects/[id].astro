@@ -1,6 +1,9 @@
 ---
-import { getCollection } from "astro:content";
-import BaseDetail from "../../layouts/BaseDetail.astro";
+import { getCollection, render, type CollectionEntry } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import ProjectDiagram from "../../components/ui/ProjectDiagram.astro";
+import Icon from "../../components/ui/Icon.astro";
+import Tag from "../../components/ui/Tag.astro";
 import { PAGES } from "../../config";
 
 if (PAGES.projects.isActive === false) {
@@ -10,13 +13,57 @@ if (PAGES.projects.isActive === false) {
 export async function getStaticPaths() {
     if (PAGES.projects.isActive === false) return [];
     const projects = await getCollection("projects");
-    return projects.map((project: any) => ({
+    return projects.map((project) => ({
         params: { id: project.id },
         props: { project },
     }));
 }
 
-const { id } = Astro.params;
+interface Props { project: CollectionEntry<"projects"> }
+const { project } = Astro.props;
+const { title, description, diagram, tags, external_url } = project.data;
+const { Content } = await render(project);
+const github = external_url?.startsWith("https://github.com/");
 ---
 
-<BaseDetail collection="projects" id={id} />
+<BaseLayout title={title} description={description} ogImage={project.data.image} ogType="article">
+    <article class="project-detail">
+        <header>
+            <a href="/projects" class="project-back"><span aria-hidden="true">←</span> {PAGES.projects.title}</a>
+            {external_url && (
+                <a class="project-source" href={external_url} target="_blank" rel="noopener noreferrer">
+                    {github && <Icon name="Github" size={17} />}
+                    {github ? "View on GitHub" : "Visit project"} <span aria-hidden="true">↗</span>
+                </a>
+            )}
+        </header>
+        <h1>{title}</h1>
+        {description && <p>{description}</p>}
+        {tags && tags.length > 0 && <div class="work-tags">{tags.map(name => <Tag name={name} formatSlug />)}</div>}
+        {diagram && (
+            <figure class="project-figure">
+                <ProjectDiagram kind={diagram} />
+                <figcaption>
+                    {diagram === "prototype" ? "Query-to-prototype distance" : "Retrieval and generation"}
+                    <button type="button" hidden><span aria-hidden="true">↻</span> Replay</button>
+                </figcaption>
+            </figure>
+        )}
+        {project.body?.trim() && <div class="prose"><Content /></div>}
+    </article>
+</BaseLayout>
+
+<script>
+    document.addEventListener("astro:page-load", () => {
+        const button = document.querySelector<HTMLButtonElement>(".project-figure button");
+        const diagram = document.querySelector(".project-figure svg");
+        if (!button || !diagram) return;
+        button.hidden = false;
+        button.onclick = () => {
+            for (const animation of diagram.getAnimations({ subtree: true })) {
+                animation.currentTime = 0;
+                animation.play();
+            }
+        };
+    });
+</script>
