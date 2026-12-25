@@ -57,13 +57,16 @@ async function existingPublications() {
 }
 
 function categoryFor(venue) {
+    if (/\b(?:arxiv|pre[-\s]?print)\b/i.test(venue)) {
+        return "Preprints";
+    }
     if (/言語処理学会|言語処理若手シンポジウム|\bYANS\s*\d{4}\b/i.test(venue)) {
         return "Domestic Conferences";
     }
     if (/\b(?:EACL|NAACL|EMNLP|COLING|ICAART)\b|\bInternational Conference\b/i.test(venue)) {
         return "International Conferences";
     }
-    return "Uncategorized";
+    return "Other Publications";
 }
 
 async function sync() {

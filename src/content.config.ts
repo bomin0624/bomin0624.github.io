@@ -13,7 +13,7 @@ const publications = defineCollection({
         image: z.string().optional(),
         description: z.string().optional(),
         tags: z.array(z.string()).optional(),
-        category: z.enum(["International Conferences", "Domestic Conferences", "Uncategorized"]).optional(),
+        category: z.enum(["International Conferences", "Domestic Conferences", "Preprints", "Other Publications"]).optional(),
         scholar_id: z.string().optional(),
     }),
 });

@@ -10,7 +10,7 @@ if (PAGES.publications.isActive === false) {
 }
 
 const publications = await getCollection("publications");
-const categories = ["International Conferences", "Domestic Conferences", "Uncategorized"] as const;
+const categories = ["International Conferences", "Domestic Conferences", "Preprints", "Other Publications"] as const;
 const domesticPublicationIds = new Set([
     "dualcse",
     "explicit-implicit-embeddings-yans2025",
