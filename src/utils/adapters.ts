@@ -2,6 +2,7 @@ import type { ListingItem, DetailItem } from "../types";
 
 function formatDate(dateValue: string | Date | undefined): string | undefined {
     if (!dateValue) return undefined;
+    if (typeof dateValue === 'string' && /^\d{4}$/.test(dateValue)) return dateValue;
     const date = typeof dateValue === 'string' ? new Date(dateValue) : dateValue;
     if (isNaN(date.getTime())) return undefined;
     return date.toLocaleDateString('en-US', { year: 'numeric', month: 'long' });

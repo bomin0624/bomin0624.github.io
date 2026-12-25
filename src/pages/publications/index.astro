@@ -10,20 +10,18 @@ if (PAGES.publications.isActive === false) {
 }
 
 const publications = await getCollection("publications");
-const categories = ["International Conferences", "Domestic Conferences"] as const;
+const categories = ["International Conferences", "Domestic Conferences", "Uncategorized"] as const;
 const domesticPublicationIds = new Set([
     "dualcse",
     "explicit-implicit-embeddings-yans2025",
 ]);
 
 const entriesForCategory = (category: (typeof categories)[number]) => {
-    const isDomestic = (entry: (typeof publications)[number]) =>
-        entry.data.category === "Domestic Conferences" || domesticPublicationIds.has(entry.id);
-
     return publications
-        .filter((entry) =>
-            category === "Domestic Conferences" ? isDomestic(entry) : !isDomestic(entry),
-        )
+        .filter((entry) => {
+            const fallback = domesticPublicationIds.has(entry.id) ? "Domestic Conferences" : "International Conferences";
+            return (entry.data.category ?? fallback) === category;
+        })
         .sort((a, b) => {
             const dateA = a.data.date ? new Date(a.data.date).getTime() : 0;
             const dateB = b.data.date ? new Date(b.data.date).getTime() : 0;
@@ -40,6 +38,7 @@ const entriesForCategory = (category: (typeof categories)[number]) => {
 
     {categories.map((category) => {
         const entries = entriesForCategory(category);
+        if (!entries.length) return null;
         return (
             <section class="section">
                 <h2 class="section-title">{category}</h2>
