@@ -21,6 +21,6 @@ selectedPublications:
 
 I’m **Bomin Chuang**, an R&D Engineer at Toshiba.
 
-At Toshiba’s Corporate Laboratory, I explore how to build practical, reliable AI applications by combining large language models with software engineering principles. I particularly enjoy developing **retrieval-augmented generation (RAG) systems** and putting research ideas into practice.
+At Toshiba’s Corporate Laboratory, my work focuses on developing practical and reliable AI applications using large language models (LLMs), particularly **retrieval-augmented generation (RAG) systems**.
 
-Outside of work, I conduct independent research in natural language processing. I focus on how models represent both explicit and implicit meaning in text and how to make **text embeddings** easier to interpret.
+Outside of work, my research interests in natural language processing (NLP) include semantic representation and the interpretability of **text embeddings**.
