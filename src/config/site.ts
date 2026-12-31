@@ -1,7 +1,7 @@
 import type { SiteConfig, ThemeConfig, SettingsConfig, UmamiAnalyticsConfig, AnalyticsConfig } from "../types";
 
 export const SITE: SiteConfig = {
-    website: "https://bominc0624.dev",
+    website: "https://pominchuang.com",
     author: "Bomin Chuang",
     desc: "Personal website of Bomin Chuang, an R&D engineer building reliable AI with RAG and text embeddings.",
     title: "Bomin Chuang",

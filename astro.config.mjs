@@ -24,6 +24,6 @@ export default defineConfig({
       },
     },
   },
-  site: 'https://bominc0624.dev',
+  site: 'https://pominchuang.com',
   integrations: [sitemap()],
 });
