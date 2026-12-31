@@ -7,7 +7,7 @@ export const SITE: SiteConfig = {
     title: "Bomin Chuang",
     ogImage: "/og-image.png",
     postPerPage: 5,
-    favicon: "/fluid.png",
+    favicon: "/favicon.svg",
     lang: "en",
 };
 

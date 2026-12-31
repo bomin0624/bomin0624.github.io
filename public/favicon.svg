@@ -1,10 +1,30 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
-  <path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5"/>
-  <style>
-    path { stroke: #000; }
-    @media (prefers-color-scheme: dark) {
-      path { stroke: #FFF; }
-    }
-  </style>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>Bomin Chuang</title>
+  <defs>
+    <linearGradient id="tile" x2=".35" y2="1">
+      <stop stop-color="#263345"/>
+      <stop offset="1" stop-color="#080d16"/>
+    </linearGradient>
+    <linearGradient id="metal" x2=".7" y2="1">
+      <stop stop-color="#fff"/>
+      <stop offset=".5" stop-color="#e1efff"/>
+      <stop offset="1" stop-color="#91b1d6"/>
+    </linearGradient>
+    <linearGradient id="blue">
+      <stop stop-color="#2ac4ff"/>
+      <stop offset=".5" stop-color="#429bff"/>
+      <stop offset="1" stop-color="#1753ee"/>
+    </linearGradient>
+    <linearGradient id="edge">
+      <stop stop-color="#8daacb"/>
+      <stop offset=".5" stop-color="#6088b8"/>
+      <stop offset=".51" stop-color="#385680"/>
+      <stop offset="1" stop-color="#577396"/>
+    </linearGradient>
+    <path id="plane" d="M12 21 30 11.5Q32 10.5 34 11.5L52 21Q55 22.5 52 24L34 33.5Q32 34.5 30 33.5L12 24Q9 22.5 12 21Z"/>
+  </defs>
+  <path fill="url(#tile)" d="M32 0C46 0 53 0 58.5 5.5S64 18 64 32S64 53 58.5 58.5S46 64 32 64S11 64 5.5 58.5S0 46 0 32S0 11 5.5 5.5S18 0 32 0Z"/>
+  <path fill="url(#blue)" d="M12 40 19 36.3 30 42Q32 43 34 42L45 36.3 52 40Q55 41.5 52 43L34 52.5Q32 53.5 30 52.5L12 43Q9 41.5 12 40Z"/>
+  <path fill="url(#edge)" d="M10.5 22.5H53.5V26Q53.5 27 52 27.8L34 37.3Q32 38.3 30 37.3L12 27.8Q10.5 27 10.5 26Z"/>
+  <use href="#plane" fill="url(#metal)"/>
 </svg>
